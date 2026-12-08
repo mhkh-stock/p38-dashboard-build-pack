@@ -1,0 +1,17 @@
+product_id,product_name,category,unit_price_pkr,unit_cost_pkr
+PRD-01,LED TV 32 inch,Home Appliances,48500,42000
+PRD-02,Ceiling Fan 56 inch,Home Appliances,8500,7200
+PRD-03,Air Cooler 70L,Home Appliances,24500,21000
+PRD-04,Washing Machine 10kg,Home Appliances,42000,36500
+PRD-05,Refrigerator 12 cu ft,Home Appliances,85000,74000
+PRD-06,Microwave Oven 28L,Kitchen Appliances,18500,15800
+PRD-07,Electric Kettle 1.7L,Kitchen Appliances,3200,2600
+PRD-08,Steam Iron 2400W,Kitchen Appliances,4500,3700
+PRD-09,LED Bulb Pack of 4,Mobile Accessories,1200,900
+PRD-10,Extension Board 5-way,Mobile Accessories,1800,1350
+PRD-11,Bluetooth Speaker,Mobile Accessories,6500,5200
+PRD-12,Power Bank 10000mAh,Mobile Accessories,5500,4400
+PRD-13,Earphones Wired,Mobile Accessories,1800,1300
+PRD-14,Hair Dryer 2200W,Personal Care,3800,3000
+PRD-15,Laptop Charger 65W,Computing,4200,3300
+PRD-16,Smart Watch Fit,Computing,9500,7600

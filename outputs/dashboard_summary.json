@@ -1,0 +1,384 @@
+{
+  "scenario": "Ravi Traders \u2014 fictional electronics & appliances wholesale distributor, Lahore (SAMPLE)",
+  "period": {
+    "start": "2026-11-01",
+    "end": "2026-11-30",
+    "days": 30
+  },
+  "counts": {
+    "raw_rows": 622,
+    "fact_rows": 619,
+    "rejected": 3,
+    "duplicates_dropped": 2,
+    "quarantined": 1,
+    "totals_corrected": 1,
+    "products": 16,
+    "customers": 45,
+    "active_customers": 45,
+    "orders": 478,
+    "channels": 3,
+    "days": 30
+  },
+  "headline": {
+    "revenue_pkr": 21735500.0,
+    "cost_pkr": 18281150.0,
+    "profit_pkr": 3454350.0,
+    "margin": 0.1589266407490051,
+    "units": 2400,
+    "avg_order_value_pkr": 45471.757322175734,
+    "target_pkr": 21550000.0,
+    "attainment": 1.0086078886310905,
+    "variance_pkr": 185500.0
+  },
+  "categories": [
+    {
+      "category": "Home Appliances",
+      "lines": 191,
+      "revenue_pkr": 13893500.0,
+      "profit_pkr": 1880100.0,
+      "units": 456,
+      "share": 0.6392077476938649,
+      "margin": 0.13532227300536223,
+      "target_pkr": 13500000.0,
+      "attainment": 1.0291481481481481
+    },
+    {
+      "category": "Mobile Accessories",
+      "lines": 209,
+      "revenue_pkr": 3490600.0,
+      "profit_pkr": 772050.0,
+      "units": 1174,
+      "share": 0.16059441926801776,
+      "margin": 0.22117973987280123,
+      "target_pkr": 3600000.0,
+      "attainment": 0.9696111111111111
+    },
+    {
+      "category": "Kitchen Appliances",
+      "lines": 104,
+      "revenue_pkr": 2409200.0,
+      "profit_pkr": 402200.0,
+      "units": 425,
+      "share": 0.11084171056566447,
+      "margin": 0.16694338369583264,
+      "target_pkr": 2300000.0,
+      "attainment": 1.0474782608695652
+    },
+    {
+      "category": "Computing",
+      "lines": 77,
+      "revenue_pkr": 1391200.0,
+      "profit_pkr": 284000.0,
+      "units": 200,
+      "share": 0.06400588898346024,
+      "margin": 0.20414031052328924,
+      "target_pkr": 1500000.0,
+      "attainment": 0.9274666666666667
+    },
+    {
+      "category": "Personal Care",
+      "lines": 38,
+      "revenue_pkr": 551000.0,
+      "profit_pkr": 116000.0,
+      "units": 145,
+      "share": 0.025350233488992662,
+      "margin": 0.21052631578947367,
+      "target_pkr": 650000.0,
+      "attainment": 0.8476923076923077
+    }
+  ],
+  "top_products": [
+    {
+      "product": "Refrigerator 12 cu ft",
+      "category": "Home Appliances",
+      "lines": 43,
+      "revenue_pkr": 5355000.0,
+      "profit_pkr": 693000.0
+    },
+    {
+      "product": "LED TV 32 inch",
+      "category": "Home Appliances",
+      "lines": 35,
+      "revenue_pkr": 2813000.0,
+      "profit_pkr": 377000.0
+    },
+    {
+      "product": "Washing Machine 10kg",
+      "category": "Home Appliances",
+      "lines": 37,
+      "revenue_pkr": 2184000.0,
+      "profit_pkr": 286000.0
+    },
+    {
+      "product": "Ceiling Fan 56 inch",
+      "category": "Home Appliances",
+      "lines": 40,
+      "revenue_pkr": 1802000.0,
+      "profit_pkr": 275600.0
+    },
+    {
+      "product": "Air Cooler 70L",
+      "category": "Home Appliances",
+      "lines": 36,
+      "revenue_pkr": 1739500.0,
+      "profit_pkr": 248500.0
+    }
+  ],
+  "channels": [
+    {
+      "channel": "Walk-in",
+      "lines": 220,
+      "revenue_pkr": 7851500.0,
+      "profit_pkr": 1232050.0,
+      "share": 0.36122932529732465
+    },
+    {
+      "channel": "WhatsApp order",
+      "lines": 215,
+      "revenue_pkr": 7060000.0,
+      "profit_pkr": 1153900.0,
+      "share": 0.3248142439787445
+    },
+    {
+      "channel": "Phone order",
+      "lines": 184,
+      "revenue_pkr": 6824000.0,
+      "profit_pkr": 1068400.0,
+      "share": 0.3139564307239309
+    }
+  ],
+  "daily": [
+    {
+      "date": "2026-11-01",
+      "lines": 11,
+      "revenue_pkr": 244800.0,
+      "profit_pkr": 41000.0
+    },
+    {
+      "date": "2026-11-02",
+      "lines": 17,
+      "revenue_pkr": 420100.0,
+      "profit_pkr": 75300.0
+    },
+    {
+      "date": "2026-11-03",
+      "lines": 16,
+      "revenue_pkr": 512600.0,
+      "profit_pkr": 83400.0
+    },
+    {
+      "date": "2026-11-04",
+      "lines": 12,
+      "revenue_pkr": 412800.0,
+      "profit_pkr": 63300.0
+    },
+    {
+      "date": "2026-11-05",
+      "lines": 23,
+      "revenue_pkr": 736600.0,
+      "profit_pkr": 120850.0
+    },
+    {
+      "date": "2026-11-06",
+      "lines": 20,
+      "revenue_pkr": 1024200.0,
+      "profit_pkr": 150100.0
+    },
+    {
+      "date": "2026-11-07",
+      "lines": 22,
+      "revenue_pkr": 662900.0,
+      "profit_pkr": 113950.0
+    },
+    {
+      "date": "2026-11-08",
+      "lines": 13,
+      "revenue_pkr": 536100.0,
+      "profit_pkr": 82000.0
+    },
+    {
+      "date": "2026-11-09",
+      "lines": 24,
+      "revenue_pkr": 931000.0,
+      "profit_pkr": 146850.0
+    },
+    {
+      "date": "2026-11-10",
+      "lines": 29,
+      "revenue_pkr": 1086800.0,
+      "profit_pkr": 179700.0
+    },
+    {
+      "date": "2026-11-11",
+      "lines": 22,
+      "revenue_pkr": 734100.0,
+      "profit_pkr": 119300.0
+    },
+    {
+      "date": "2026-11-12",
+      "lines": 24,
+      "revenue_pkr": 1005000.0,
+      "profit_pkr": 156700.0
+    },
+    {
+      "date": "2026-11-13",
+      "lines": 26,
+      "revenue_pkr": 713700.0,
+      "profit_pkr": 124000.0
+    },
+    {
+      "date": "2026-11-14",
+      "lines": 31,
+      "revenue_pkr": 1505300.0,
+      "profit_pkr": 220300.0
+    },
+    {
+      "date": "2026-11-15",
+      "lines": 27,
+      "revenue_pkr": 1059400.0,
+      "profit_pkr": 167350.0
+    },
+    {
+      "date": "2026-11-16",
+      "lines": 18,
+      "revenue_pkr": 475000.0,
+      "profit_pkr": 76550.0
+    },
+    {
+      "date": "2026-11-17",
+      "lines": 14,
+      "revenue_pkr": 293700.0,
+      "profit_pkr": 56600.0
+    },
+    {
+      "date": "2026-11-18",
+      "lines": 17,
+      "revenue_pkr": 727800.0,
+      "profit_pkr": 111850.0
+    },
+    {
+      "date": "2026-11-19",
+      "lines": 14,
+      "revenue_pkr": 519700.0,
+      "profit_pkr": 80900.0
+    },
+    {
+      "date": "2026-11-20",
+      "lines": 23,
+      "revenue_pkr": 737000.0,
+      "profit_pkr": 119500.0
+    },
+    {
+      "date": "2026-11-21",
+      "lines": 29,
+      "revenue_pkr": 1062500.0,
+      "profit_pkr": 169350.0
+    },
+    {
+      "date": "2026-11-22",
+      "lines": 32,
+      "revenue_pkr": 1336800.0,
+      "profit_pkr": 199050.0
+    },
+    {
+      "date": "2026-11-23",
+      "lines": 22,
+      "revenue_pkr": 969200.0,
+      "profit_pkr": 145200.0
+    },
+    {
+      "date": "2026-11-24",
+      "lines": 20,
+      "revenue_pkr": 349900.0,
+      "profit_pkr": 63900.0
+    },
+    {
+      "date": "2026-11-25",
+      "lines": 14,
+      "revenue_pkr": 458600.0,
+      "profit_pkr": 72000.0
+    },
+    {
+      "date": "2026-11-26",
+      "lines": 23,
+      "revenue_pkr": 780400.0,
+      "profit_pkr": 118050.0
+    },
+    {
+      "date": "2026-11-27",
+      "lines": 23,
+      "revenue_pkr": 798600.0,
+      "profit_pkr": 125700.0
+    },
+    {
+      "date": "2026-11-28",
+      "lines": 19,
+      "revenue_pkr": 591800.0,
+      "profit_pkr": 98050.0
+    },
+    {
+      "date": "2026-11-29",
+      "lines": 24,
+      "revenue_pkr": 681800.0,
+      "profit_pkr": 114550.0
+    },
+    {
+      "date": "2026-11-30",
+      "lines": 10,
+      "revenue_pkr": 367300.0,
+      "profit_pkr": 59000.0
+    }
+  ],
+  "best_day": {
+    "date": "2026-11-14",
+    "lines": 31,
+    "revenue_pkr": 1505300.0
+  },
+  "worst_day": {
+    "date": "2026-11-01",
+    "lines": 11,
+    "revenue_pkr": 244800.0
+  },
+  "weekend_revenue_pkr": 7681400.0,
+  "weekday_revenue_pkr": 14054100.0,
+  "top_customer": {
+    "name": "Shahid Chaudhry \u2014 Electronics Shop",
+    "area": "Raiwind",
+    "lines": 27,
+    "revenue_pkr": 887900.0
+  },
+  "sale_week_11_11": {
+    "lines": 125,
+    "revenue_pkr": 4470600.0
+  },
+  "rejected": [
+    {
+      "sale_id": "RT-0451",
+      "file_row": 451,
+      "reason": "unknown_product",
+      "detail": "product_id has no catalogue row",
+      "product_id": "PRD-99"
+    },
+    {
+      "sale_id": "RT-0051",
+      "file_row": 621,
+      "reason": "duplicate",
+      "detail": "sale_id already loaded (first-seen wins)",
+      "product_id": "PRD-09"
+    },
+    {
+      "sale_id": "RT-0301",
+      "file_row": 622,
+      "reason": "duplicate",
+      "detail": "sale_id already loaded (first-seen wins)",
+      "product_id": "PRD-13"
+    }
+  ],
+  "corrected": [
+    {
+      "sale_id": "RT-0201",
+      "stated_pkr": 15800.0,
+      "correct_pkr": 10800.0
+    }
+  ]
+}

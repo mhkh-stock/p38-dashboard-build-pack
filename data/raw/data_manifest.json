@@ -1,0 +1,48 @@
+{
+  "seed": 38,
+  "scenario": "Ravi Traders \u2014 fictional electronics & appliances wholesale distributor, Lahore (SAMPLE)",
+  "period": {
+    "start": "2026-11-01",
+    "end": "2026-11-30",
+    "days": 30
+  },
+  "counts": {
+    "raw_rows_total": 622,
+    "clean_rows_expected": 620,
+    "products": 16,
+    "customers": 45,
+    "orders": 478,
+    "channels": [
+      "Walk-in",
+      "Phone order",
+      "WhatsApp order"
+    ],
+    "target_total_pkr": 21550000
+  },
+  "planted_defects": {
+    "duplicates": [
+      {
+        "sale_id": "RT-0051",
+        "first_seen_row": 51,
+        "repeated_at_row": 621
+      },
+      {
+        "sale_id": "RT-0301",
+        "first_seen_row": 301,
+        "repeated_at_row": 622
+      }
+    ],
+    "wrong_total": {
+      "sale_id": "RT-0201",
+      "stated_pkr": 15800,
+      "correct_pkr": 10800
+    },
+    "unknown_products": [
+      {
+        "product_id": "PRD-99",
+        "row_index": 450,
+        "sale_id": "RT-0451"
+      }
+    ]
+  }
+}
