@@ -33,8 +33,10 @@ import csv
 import json
 import re
 import sqlite3
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from openpyxl import load_workbook
@@ -471,6 +473,61 @@ def main():
           (ROOT / "LICENSE").exists()
           and "Copyright (c) 2026 Muhammad Hashir"
           in (ROOT / "LICENSE").read_text())
+
+    # ---- H. Variant-input regression (deep review) ----
+    with tempfile.TemporaryDirectory() as td:
+        var = Path(td) / "p38"
+        shutil.copytree(ROOT, var, ignore=shutil.ignore_patterns(
+            "*.db", ".recalc", "__pycache__"))
+        sales_f = var / "data" / "raw" / "sales_SAMPLE.csv"
+        srows = read_csv(sales_f)
+        with open(sales_f, "a", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(srows[0]))
+            w.writerow(dict(srows[0], sale_id="VAR-CUST",
+                            customer_id="CUST-99"))
+            w.writerow(dict(srows[0], sale_id="VAR-DEC",
+                            sale_date="2026-12-05"))
+        tgt_f = var / "data" / "raw" / "targets_SAMPLE.csv"
+        trows = read_csv(tgt_f)
+        with open(tgt_f, "a", newline="") as fh:
+            csv.DictWriter(fh, fieldnames=list(trows[0])).writerow(
+                {"month": "2026-12", "category": "New Category",
+                 "target_revenue_pkr": "999000"})
+        r = subprocess.run([sys.executable, "src/build.py"], cwd=var,
+                           capture_output=True, text=True)
+        check("H1 variant build survives new month/category/customer",
+              r.returncode == 0, (r.stdout + r.stderr)[-400:])
+        vs = json.loads((var / "outputs" / "dashboard_summary.json")
+                        .read_text())
+        vconn = sqlite3.connect(var / "data" / "processed" / "ravi.db")
+        db_fact = vconn.execute(
+            "SELECT COUNT(*) FROM fact_sales").fetchone()[0]
+        vconn.close()
+        check("H2 unknown customer quarantined, fact count honest",
+              vs["counts"]["fact_rows"] == db_fact
+              and any(d["sale_id"] == "VAR-CUST"
+                      and d["reason"] == "unknown_customer"
+                      for d in vs["rejected"]))
+        check("H3 target-only category shown, not dropped",
+              any(c["category"] == "New Category" and c["lines"] == 0
+                  for c in vs["categories"]))
+        check("H4 period follows the data into December",
+              vs["period"]["end"] == "2026-12-05")
+        # empty sales file must fail honestly, not crash obscurely
+        sales_f.write_text(",".join(srows[0]) + "\n")
+        r = subprocess.run([sys.executable, "src/build.py"], cwd=var,
+                           capture_output=True, text=True)
+        check("H5 empty sales file fails with a clear message",
+              r.returncode != 0 and "no sales rows" in
+              (r.stdout + r.stderr))
+    check("H6 README below-target claim matches the summary",
+          "only category below" not in readme
+          and sum(1 for c in s["categories"]
+                  if c["attainment"] is not None
+                  and c["attainment"] < 1) == 3)
+    check("H7 weekend ratio uses real day counts (9/21)",
+          s.get("weekend_days") == 9 and s.get("weekday_days") == 21
+          and "1.28" in readme)
 
     print(f"\n{len(CHECKS)} checks, {len(FAILURES)} failed")
     if FAILURES:

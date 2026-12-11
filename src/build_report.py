@@ -115,7 +115,8 @@ def main():
 
     story.append(Paragraph("The month in six numbers", H2))
     kpi_rows = [
-        ["Total Revenue", pkr(h["revenue_pkr"]), "619 sale lines"],
+        ["Total Revenue", pkr(h["revenue_pkr"]),
+         f"{c['fact_rows']} sale lines"],
         ["Gross Profit", pkr(h["profit_pkr"]),
          f"{h['margin']:.1%} margin"],
         ["Avg Order Value", pkr(h["avg_order_value_pkr"]),
@@ -135,7 +136,9 @@ def main():
     story.append(Paragraph("Revenue vs target by category", H2))
     cat_rows = [[cat["category"], str(cat["lines"]),
                  pkr(cat["revenue_pkr"]), pkr(cat["target_pkr"]),
-                 f"{cat['attainment']:.1%}", f"{cat['margin']:.1%}"]
+                 (f"{cat['attainment']:.1%}"
+                  if cat["attainment"] is not None else "n/a"),
+                 f"{cat['margin']:.1%}"]
                 for cat in s["categories"]]
     cat_rows.append(["TOTAL", str(c["fact_rows"]), pkr(h["revenue_pkr"]),
                      pkr(h["target_pkr"]), f"{h['attainment']:.1%}",
@@ -146,13 +149,24 @@ def main():
         cat_rows, [42 * mm, 14 * mm, 30 * mm, 28 * mm, 20 * mm, 16 * mm],
         align_right_from=1))
     story.append(Spacer(1, 2 * mm))
+    top_cat = max(s["categories"], key=lambda x: x["revenue_pkr"])
+    thin = min((x for x in s["categories"] if x["revenue_pkr"]),
+               key=lambda x: x["margin"])
+    rich = max((x for x in s["categories"] if x["revenue_pkr"]),
+               key=lambda x: x["margin"])
+    below = [x for x in s["categories"]
+             if x["attainment"] is not None and x["attainment"] < 1]
+    below_txt = (", ".join(
+        f"{x['category']} ({x['attainment']:.1%})" for x in below)
+        if below else "none")
     story.append(Paragraph(
-        "Home Appliances is 63.9% of revenue — and it is also the "
-        "thinnest margin (13.5%). Mobile Accessories earns the least "
-        "per rupee of sales in absolute terms but keeps the most "
-        "(22.1% margin). Personal Care is the only category below "
-        "target (84.8%) — that is the decision for this week: either "
-        "the target was wrong, or the range needs attention.",
+        f"{top_cat['category']} is {top_cat['share']:.1%} of revenue. "
+        f"The thinnest margin is {thin['category']} "
+        f"({thin['margin']:.1%}); {rich['category']} keeps the most "
+        f"per rupee sold ({rich['margin']:.1%} margin). Categories "
+        f"below target: {below_txt} — that is the decision for this "
+        f"week: either the targets were wrong, or those ranges need "
+        f"attention.",
         BODY))
     story.append(Spacer(1, 2.5 * mm))
 
@@ -168,7 +182,7 @@ def main():
     story.append(Paragraph(
         "The top 5 products are "
         f"{sum(t['revenue_pkr'] for t in s['top_products']) / h['revenue_pkr']:.1%} "
-        "of all revenue. Refrigerator 12 cu ft alone is "
+        f"of all revenue. {s['top_products'][0]['product']} alone is "
         f"{pkr(s['top_products'][0]['revenue_pkr'])} — one product, one "
         "supplier conversation, a quarter of the month.",
         BODY))
@@ -183,9 +197,11 @@ def main():
         align_right_from=1))
     story.append(Spacer(1, 2 * mm))
     story.append(Paragraph(
-        "No channel dominates: Walk-in 36.1%, WhatsApp 32.5%, Phone "
-        "31.4%. WhatsApp is a real sales channel now, not a messaging "
-        "habit — it deserves the same order discipline as the counter.",
+        "Channel mix: " + ", ".join(
+            f"{ch['channel']} {ch['share']:.1%}"
+            for ch in s["channels"]) + ". Every channel here is a "
+        "real sales channel — each deserves the same order "
+        "discipline as the counter.",
         BODY))
     story.append(Spacer(1, 2.5 * mm))
 
@@ -199,13 +215,12 @@ def main():
         f"of the month in 5 days. Weekend days did "
         f"{pkr(s['weekend_revenue_pkr'])} against "
         f"{pkr(s['weekday_revenue_pkr'])} on weekdays — "
-        f"{s['weekend_revenue_pkr'] / 8 / (s['weekday_revenue_pkr'] / 22):.1f}x "
+        f"{(s['weekend_revenue_pkr'] / s['weekend_days'] / (s['weekday_revenue_pkr'] / s['weekday_days'])) if s.get('weekend_days') and s.get('weekday_days') and s['weekday_revenue_pkr'] else 0:.2f}x "
         f"a weekday per day, so Saturday staffing is a revenue "
         f"decision, not a rota question. Best day "
         f"{s['best_day']['date']} ({pkr(s['best_day']['revenue_pkr'])}); "
         f"worst {s['worst_day']['date']} "
-        f"({pkr(s['worst_day']['revenue_pkr'])}), the first day of the "
-        f"month, before the sale week built up.",
+        f"({pkr(s['worst_day']['revenue_pkr'])}).",
         BODY))
     story.append(Spacer(1, 2.5 * mm))
 
@@ -229,9 +244,11 @@ def main():
     story.append(Paragraph("What the model is — and what was fixed "
                            "before it reached the dashboard", H2))
     story.append(Paragraph(
-        "Star schema: fact_sales (619 clean sale lines) + dim_product "
-        "(16) + dim_customer (45) + dim_channel (3) + dim_date (30) + "
-        "dim_target (5 category targets). Grain: one row = one clean "
+        f"Star schema: fact_sales ({c['fact_rows']} clean sale lines) "
+        f"+ dim_product ({c['products']}) + dim_customer "
+        f"({c['customers']}) + dim_channel ({c['channels']}) + "
+        f"dim_date ({c['days']}) + dim_target "
+        f"({len(s['categories'])} category targets). Grain: one row = one clean "
         "sale line. 18 DAX measures (powerbi/dax_measures.dax): revenue, "
         "cost, profit, margin, units, orders, average order value, "
         "basket size, active customers, revenue per customer, target, "
@@ -243,14 +260,9 @@ def main():
     story.append(Spacer(1, 2 * mm))
     fix_rows = []
     for d in s["rejected"]:
-        if d["reason"] == "duplicate":
-            fix_rows.append([d["sale_id"], "Duplicate",
-                             "First-seen wins — the repeat was dropped; "
-                             "the original row stands."])
-        else:
-            fix_rows.append([d["sale_id"], "Unknown product",
-                             f"Product {d['product_id']} has no catalogue "
-                             "row — quarantined, never reached the fact."])
+        fix_rows.append([d["sale_id"],
+                         d["reason"].replace("_", " ").title(),
+                         f"{d['detail']} — never reached the fact."])
     for corr in s["corrected"]:
         fix_rows.append([corr["sale_id"], "Wrong total",
                          f"Stated {pkr(corr['stated_pkr'])}, recomputed "
@@ -261,9 +273,11 @@ def main():
         fix_rows, [22 * mm, 32 * mm, 91 * mm], align_right_from=99))
     story.append(Spacer(1, 2 * mm))
     story.append(Paragraph(
-        f"622 raw rows arrived; {c['fact_rows']} reached the dashboard. "
-        f"The gap is exactly the 2 duplicates plus the 1 quarantined "
-        f"row — nothing else is ever lost, and load_rejected in the "
+        f"{c['raw_rows']} raw rows arrived; {c['fact_rows']} reached "
+        f"the dashboard. The gap is exactly the "
+        f"{c['duplicates_dropped']} duplicates plus the "
+        f"{c['quarantined']} quarantined rows — nothing else is ever "
+        f"lost, and load_rejected in the "
         f"database records each one with its reason. src/checks.py "
         f"re-proves all of it from the raw files.",
         BODY))
@@ -281,7 +295,7 @@ def main():
     story.append(Spacer(1, 2 * mm))
     story.append(Paragraph(
         "Honest limits: this is a sample delivery on synthetic data — "
-        "Ravi Traders, the retailers and the 619 sale lines are "
+        f"Ravi Traders, the retailers and the {c['fact_rows']} sale lines are "
         "fictional; the model, the measures and every number are real. "
         "The .pbix is built from docs/build_guide.md (Power BI "
         "Desktop was not on this build machine, so no unverified .pbix "

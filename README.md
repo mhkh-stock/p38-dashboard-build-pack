@@ -50,11 +50,12 @@ agrees with the warehouse to the rupee.
 - **Home Appliances is 63.9% of revenue — and the thinnest margin
   (13.5%).** Refrigerator 12 cu ft alone is PKR 5,355,000, a quarter
   of the month. Mobile Accessories keeps the most per rupee sold
-  (22.1% margin) while Personal Care is the only category below
-  target (84.8%) — that is the decision for this week.
+  (22.1% margin) Three categories are below target — Personal Care
+  (84.8%), Computing (92.7%) and Mobile Accessories (97.0%) — that
+  is the decision for this week.
 - **No channel dominates, and the weekend is worth staffing:**
   Walk-in 36.1%, WhatsApp 32.5%, Phone 31.4%; a weekend day earns
-  1.5× a weekday. The 11.11 sale week (9–13 Nov) did 20.6% of the
+  1.28× a weekday (9 weekend days, 21 weekdays). The 11.11 sale week (9–13 Nov) did 20.6% of the
   month in 5 days; best day 14 Nov (PKR 1,505,300), worst day 1 Nov
   (PKR 244,800).
 
@@ -119,7 +120,7 @@ an open-issues box. A dashboard that fails a check does not ship.
 | `src/recalc.py` | Recalculates the workbook in LibreOffice (headless) |
 | `src/build_report.py` | Builds the 2-page report PDF |
 | `src/build_guide.py` | Renders docs/build_guide.md as a PDF |
-| `src/checks.py` | Verification suite — 200+ checks, all passing (incl. LibreOffice recalc) |
+| `src/checks.py` | Verification suite — 260 checks, all passing (incl. LibreOffice recalc) |
 | `requirements.txt` | Pinned: `openpyxl==3.1.2`, `reportlab==5.0.1`, `matplotlib==3.8.4`, `numpy==1.26.4` (Python 3.12) |
 
 ## Headline numbers (SAMPLE — Ravi Traders, 1–30 Nov 2026)
@@ -197,17 +198,13 @@ Sign-off sheet reads PASS on all six checks.
 pip install -r requirements.txt
 python3 src/generate_data.py   # SAMPLE data -> data/raw/
 python3 src/build.py           # CSVs -> star schema + summary JSON
-python3 src/build_charts.py    # 2 charts -> outputs/
-python3 src/build_workbook.py  # outputs/dashboard_workbook_SAMPLE.xlsx
-python3 src/recalc.py          # LibreOffice recalc -> outputs/.recalc/
-python3 src/build_report.py    # outputs/dashboard_report_SAMPLE.pdf (2 pages)
-python3 src/build_guide.py     # docs/build_guide.pdf
+python3 src/build_charts.py && python3 src/build_workbook.py && python3 src/recalc.py && python3 src/build_report.py && python3 src/build_guide.py
 python3 src/checks.py          # verification suite — expect all passing
 ```
 
 To reuse it for a real client: replace `data/raw/` with their sales
 file, their catalogue, their customers and their targets, then re-run
-steps 2–8. The loader, the workbook and the PDF rebuild themselves
+steps 3–5. The loader, the workbook and the PDF rebuild themselves
 from the new rows, and `powerbi/model.md` + `dax_measures.dax` +
 `docs/build_guide.md` stay with the client as the kept, runnable
 model. The `.db` file is never committed; it rebuilds from the

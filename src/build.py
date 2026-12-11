@@ -75,7 +75,17 @@ def main():
           float(r["line_amount_pkr"]), i + 1)
          for i, r in enumerate(sales)])
 
+    if not sales:
+        raise SystemExit("no sales rows in data/raw/sales_SAMPLE.csv — "
+                         "nothing to build; add rows and re-run")
+    for label, rows_, key in (("products", products, "product_id"),
+                              ("customers", customers, "customer_id")):
+        ids = [r[key] for r in rows_]
+        if len(ids) != len(set(ids)):
+            raise SystemExit(f"duplicate {key} in {label} file — "
+                             "fix the catalogue and re-run")
     known_products = {p["product_id"] for p in products}
+    known_customers = {c["customer_id"] for c in customers}
     seen = set()
     rejected = []
     corrected = []
@@ -91,6 +101,27 @@ def main():
         if r["product_id"] not in known_products:
             rejected.append((sid, i + 1, "unknown_product",
                              "product_id has no catalogue row",
+                             r["product_id"]))
+            continue
+        if r["customer_id"] not in known_customers:
+            rejected.append((sid, i + 1, "unknown_customer",
+                             "customer_id has no customer row",
+                             r["product_id"]))
+            continue
+        try:
+            date.fromisoformat(r["sale_date"])
+            valid = (int(r["qty"]) > 0
+                     and float(r["unit_price_pkr"]) > 0
+                     and float(r["unit_cost_pkr"]) >= 0
+                     and float(r["line_amount_pkr"]) >= 0
+                     and bool(r["channel"].strip())
+                     and bool(sid.strip()))
+        except (ValueError, TypeError):
+            valid = False
+        if not valid:
+            rejected.append((sid, i + 1, "invalid_value",
+                             "qty/price must be positive, cost/amount "
+                             "non-negative, date ISO, channel named",
                              r["product_id"]))
             continue
         qty = int(r["qty"])
@@ -115,9 +146,15 @@ def main():
         " city) VALUES (?,?,?,?)",
         [(c["customer_id"], c["customer_name"], c["area"], c["city"])
          for c in customers])
-    for ch in sorted({r["channel"] for r in sales}):
+    rejected_rows_early = {r[1] for r in rejected}
+    kept_sales = [r for i, r in enumerate(sales)
+                  if i + 1 not in rejected_rows_early]
+    if not kept_sales:
+        raise SystemExit("every sales row was rejected — see the load "
+                         "rules; nothing honest to dashboard")
+    for ch in sorted({r["channel"] for r in kept_sales}):
         conn.execute("INSERT INTO dim_channel (channel) VALUES (?)", (ch,))
-    dates = sorted({r["sale_date"] for r in sales})
+    dates = sorted({r["sale_date"] for r in kept_sales})
     for d in dates:
         dt = date.fromisoformat(d)
         conn.execute(
@@ -183,8 +220,10 @@ def main():
         " ON dp.product_key = f.product_key"
         " GROUP BY dp.category ORDER BY SUM(f.line_amount_pkr) DESC"
     ).fetchall()
-    cat_targets = {t["category"]: float(t["target_revenue_pkr"])
-                   for t in targets}
+    cat_targets = {}
+    for t in targets:  # a category may carry several months of target
+        cat_targets[t["category"]] = (cat_targets.get(t["category"], 0)
+                                      + float(t["target_revenue_pkr"]))
     cat_list = [{
         "category": c[0], "lines": c[1], "revenue_pkr": c[2],
         "profit_pkr": c[3], "units": c[4],
@@ -194,12 +233,21 @@ def main():
         "attainment": (c[2] / cat_targets[c[0]]) if cat_targets.get(c[0])
                       else None,
     } for c in categories]
+    sold_cats = {c["category"] for c in cat_list}
+    for cat, tgt in sorted(cat_targets.items()):
+        if cat not in sold_cats:  # target but no sales: still shown
+            cat_list.append({
+                "category": cat, "lines": 0, "revenue_pkr": 0,
+                "profit_pkr": 0, "units": 0, "share": 0, "margin": 0,
+                "target_pkr": tgt,
+                "attainment": 0.0 if tgt else None})
     top_products = q(
         "SELECT dp.product_name, dp.category, COUNT(*),"
         " SUM(f.line_amount_pkr), SUM(f.line_profit_pkr)"
         " FROM fact_sales f JOIN dim_product dp"
         " ON dp.product_key = f.product_key"
-        " GROUP BY dp.product_name ORDER BY SUM(f.line_amount_pkr) DESC"
+        " GROUP BY dp.product_id, dp.product_name, dp.category"
+        " ORDER BY SUM(f.line_amount_pkr) DESC"
         " LIMIT 5"
     ).fetchall()
     channels = q(
@@ -234,21 +282,22 @@ def main():
 
     summary = {
         "scenario": manifest["scenario"],
-        "period": manifest["period"],
+        "period": {"start": dates[0], "end": dates[-1],
+                   "days": len(dates)},
         "counts": {
             "raw_rows": len(sales),
-            "fact_rows": len(fact_rows),
+            "fact_rows": lines,
             "rejected": len(rejected),
             "duplicates_dropped": sum(1 for r in rejected
                                       if r[2] == "duplicate"),
             "quarantined": sum(1 for r in rejected
-                               if r[2] == "unknown_product"),
+                               if r[2] != "duplicate"),
             "totals_corrected": len(corrected),
             "products": len(products),
             "customers": len(customers),
             "active_customers": customers_n,
             "orders": orders,
-            "channels": len({r["channel"] for r in sales}),
+            "channels": len({r["channel"] for r in kept_sales}),
             "days": len(dates),
         },
         "headline": {
@@ -279,11 +328,15 @@ def main():
                       "revenue_pkr": worst_day[2]},
         "weekend_revenue_pkr": weekend_rev,
         "weekday_revenue_pkr": weekday_rev,
+        "weekend_days": sum(1 for d in dates
+                            if date.fromisoformat(d).weekday() >= 5),
+        "weekday_days": sum(1 for d in dates
+                            if date.fromisoformat(d).weekday() < 5),
         "top_customer": {"name": top_customer[0], "area": top_customer[1],
                          "lines": top_customer[2],
                          "revenue_pkr": top_customer[3]},
         "sale_week_11_11": {"lines": sale_11_11[0],
-                            "revenue_pkr": sale_11_11[1]},
+                            "revenue_pkr": sale_11_11[1] or 0},
         "rejected": [{"sale_id": r[0], "file_row": r[1], "reason": r[2],
                       "detail": r[3], "product_id": r[4]}
                      for r in rejected],
