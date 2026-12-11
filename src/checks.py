@@ -467,8 +467,10 @@ def main():
     check("G3 README states the business question first",
           "Business question" in readme)
     check("G4 model doc labels the data SAMPLE", "SAMPLE" in model)
-    check("G5 no LICENSE file in the repo (parent adds it)",
-          not (ROOT / "LICENSE").exists())
+    check("G5 LICENSE present (all-rights-reserved, Muhammad Hashir)",
+          (ROOT / "LICENSE").exists()
+          and "Copyright (c) 2026 Muhammad Hashir"
+          in (ROOT / "LICENSE").read_text())
 
     print(f"\n{len(CHECKS)} checks, {len(FAILURES)} failed")
     if FAILURES:
