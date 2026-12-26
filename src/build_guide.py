@@ -56,7 +56,18 @@ def main():
             story.append(Paragraph(inline(" ".join(buf)), BODY))
             buf.clear()
 
+    in_code = False
     for raw in lines:
+        if raw.strip().startswith("```"):
+            flush()
+            in_code = not in_code
+            continue
+        if in_code:
+            story.append(Paragraph(
+                '<font face="Courier" size="9">'
+                + raw.strip().replace("&", "&amp;").replace("<", "&lt;")
+                + "</font>", BODY))
+            continue
         line = raw.strip()
         if not line:
             flush()

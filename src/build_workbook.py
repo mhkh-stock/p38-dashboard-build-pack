@@ -159,21 +159,21 @@ def main():
         ("Target Attainment %", "=B5/B15",
          "Total Revenue ÷ Target Revenue"),
         ("Best Day Revenue (PKR)",
-         f"=_xlfn.MAXIFS(Daily!C2:C{1 + n_days},"
-         f"Daily!C2:C{1 + n_days},\">0\")",
+         f"=_xlfn.MAXIFS(Daily!C4:C{3 + n_days},"
+         f"Daily!C4:C{3 + n_days},\">0\")",
          "MAXIFS over daily revenue"),
         ("Best Day",
-         f"=INDEX(Daily!A2:A{1 + n_days},"
-         f"MATCH(_xlfn.MAXIFS(Daily!C2:C{1 + n_days},"
-         f"Daily!C2:C{1 + n_days},\">0\"),"
-         f"Daily!C2:C{1 + n_days},0))",
+         f"=INDEX(Daily!A4:A{3 + n_days},"
+         f"MATCH(_xlfn.MAXIFS(Daily!C4:C{3 + n_days},"
+         f"Daily!C4:C{3 + n_days},\">0\"),"
+         f"Daily!C4:C{3 + n_days},0))",
          "INDEX + MATCH on the MAXIFS result"),
         ("Worst Day Revenue (PKR)",
-         f"=_xlfn.MINIFS(Daily!C2:C{1 + n_days},"
-         f"Daily!C2:C{1 + n_days},\">0\")",
+         f"=_xlfn.MINIFS(Daily!C4:C{3 + n_days},"
+         f"Daily!C4:C{3 + n_days},\">0\")",
          "MINIFS over daily revenue"),
         ("Average Daily Revenue (PKR)",
-         f"=_xlfn.AGGREGATE(1,6,Daily!C2:C{1 + n_days})",
+         f"=_xlfn.AGGREGATE(1,6,Daily!C4:C{3 + n_days})",
          "AGGREGATE average, errors ignored"),
         ("Fact rows", f"=COUNTA(Sales!A2:A{last_sales})",
          "must equal 619 — the clean sale lines"),

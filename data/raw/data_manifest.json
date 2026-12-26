@@ -8,7 +8,7 @@
   },
   "counts": {
     "raw_rows_total": 622,
-    "clean_rows_expected": 620,
+    "clean_rows_expected": 619,
     "products": 16,
     "customers": 45,
     "orders": 478,

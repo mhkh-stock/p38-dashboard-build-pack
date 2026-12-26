@@ -1,6 +1,6 @@
 """P38 — generate the SAMPLE sales data for Ravi Traders, Lahore,
 a fictional wholesale distributor of electronics & appliances
-(SAMPLE). One month of sales (1–30 Nov 2026), 620 clean sale lines,
+(SAMPLE). One month of sales (1–30 Nov 2026), 619 clean sale lines,
 plus the product catalogue, the retailer pool, the channel list and
 monthly revenue targets per category.
 
@@ -223,7 +223,7 @@ def main():
                    "days": DAYS},
         "counts": {
             "raw_rows_total": len(all_rows),
-            "clean_rows_expected": N_NORMAL,
+            "clean_rows_expected": N_NORMAL - 1,  # one normal row becomes the quarantined unknown product
             "products": len(PRODUCTS),
             "customers": len(customers),
             "orders": len({r["order_id"] for r in rows}),

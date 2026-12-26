@@ -10,7 +10,7 @@ compares them with the Python numbers — those are the recalc checks
 that prove the Dashboard KPIs (incl. the _xlfn. MAXIFS / MINIFS /
 AGGREGATE lookups) actually calculate.
 
-The recalc copy is a local verification artefact, like beas.db: it is
+The recalc copy is a local verification artefact, like ravi.db: it is
 NOT uploaded to GitHub. If LibreOffice is not installed, this script
 says so plainly and exits non-zero — the checks still run without it,
 but only the non-recalc checks.
@@ -47,7 +47,7 @@ def main():
     RECALC_DIR.mkdir(parents=True, exist_ok=True)
     if RECALC.exists():
         RECALC.unlink()  # never verify against a stale recalc copy
-    profile = tempfile.mkdtemp(prefix="p37-recalc-profile-")
+    profile = tempfile.mkdtemp(prefix="p38-recalc-profile-")
     try:
         subprocess.run(
             [soffice, "--headless", "--calc",

@@ -166,9 +166,10 @@ docs/build_guide.md §6 describes:
 ## 6. Refresh
 
 The model is a one-month snapshot. To refresh for December: drop the
-new month's sales file into `data/raw/`, re-run `python3
-src/generate_data.py` (or point it at the real file), then
-`src/build.py`, then refresh in Power BI (Home → Refresh). The
+new month's sales file into `data/raw/` (do NOT re-run
+`src/generate_data.py` — it regenerates the SAMPLE data and would
+overwrite the real file), then re-run `src/build.py`, then refresh
+in Power BI (Home → Refresh). The
 measures, the relationships and the page do not change — only the
 rows do. The checks (`src/checks.py`) run before every refresh so a
 bad file never reaches the dashboard.

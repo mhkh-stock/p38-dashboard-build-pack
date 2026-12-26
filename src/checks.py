@@ -385,6 +385,8 @@ def main():
             "Target Variance (PKR)": h["variance_pkr"],
             "Best Day Revenue (PKR)": s["best_day"]["revenue_pkr"],
             "Worst Day Revenue (PKR)": s["worst_day"]["revenue_pkr"],
+            "Average Daily Revenue (PKR)":
+                h["revenue_pkr"] / s["period"]["days"],
             "Fact rows": s["counts"]["fact_rows"],
         }
         for label, val in exp_kpi.items():

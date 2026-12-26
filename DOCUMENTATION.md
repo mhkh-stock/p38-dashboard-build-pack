@@ -153,9 +153,8 @@ Four defects are planted in the 622 raw rows:
 | Unknown product | RT-0451, product PRD-99, file row 451 | quarantine, never into the fact |
 
 One detail matters for reading the manifest. The generator creates 620 normal rows, then turns one of them into the unknown
-product in place, then appends the 2 duplicates. So the manifest field `clean_rows_expected` says 620, but the clean fact holds
-619 rows. The generator docstring also says "620 clean sale lines". Both are wrong by one. The README, the loader, and the
-checks all use the correct 619. I use 619 in this document.
+product in place, then appends the 2 duplicates. So the manifest field `clean_rows_expected` is 619 (620 minus the quarantined
+row), matching the clean fact. The README, the loader, and the checks all use 619.
 
 ## 5. Architecture / pipeline
 
@@ -301,12 +300,9 @@ Target Revenue sums the Category Summary targets. Category Summary uses COUNTIF 
 SUMIF by date. Best and worst day use MAXIFS and MINIFS. Average daily revenue uses AGGREGATE. The post-2007 functions carry the
 `_xlfn.` prefix, because openpyxl writes formulas verbatim and LibreOffice shows `#NAME?` without it.
 
-One formula range is wrong, and I will not hide it. The Daily sheet holds its header in row 3 and its 30 day rows in rows 4 to
-33. The Dashboard best-day, worst-day, and average-daily formulas read `Daily!C2:C31`. That range misses the last two days, 29
-and 30 Nov. In this sample the best and worst days fall inside the range, so those two KPIs still read correctly. The average
-does not. The workbook shows Average Daily Revenue as PKR 738,800, the average of the first 28 days. The true average is PKR
-724,517 over 30 days. The README headline uses the true value. The checks do not test the average-daily KPI, which is why the
-error survived. Section 12 lists it again as a known defect. I have not fixed it in this documentation pass.
+The Daily sheet holds its header in row 3 and its 30 day rows in rows 4 to 33, and the Dashboard best-day, worst-day, and
+average-daily formulas read that full range, `Daily!C4:C33`. Average Daily Revenue therefore reads PKR 724,517 over 30 days,
+and the checks test it against the summary (group E) so the range cannot silently shrink again.
 
 ## 8. Outputs
 
@@ -323,7 +319,7 @@ database, with the exceptions noted.
   values, not formulas. Category Summary: 5 category rows with COUNTIF and SUMIF formulas, target values, attainment and margin
   formulas, a TOTAL row, and a top-5 products block. Daily: 30 day rows with COUNTIF and SUMIF formulas and a TOTAL row.
   Sign-off: the six acceptance checks as live formulas printing PASS or CHECK, plus signature lines. All six read PASS after
-  recalculation. The one wrong KPI is Average Daily Revenue, explained in section 7.
+  recalculation. Average Daily Revenue is checked against the summary, as section 7 explains.
 - `outputs/signoff_SAMPLE.md` — the sign-off sheet. Six checks with expected values, where to check each one, what was checked
   before sign-off, signature lines for owner, accountant, and builder, and an open-issues box. No script generates this file. It
   is written by hand for the sample, so a client run must rewrite it. The checks only confirm the six expected values appear in
@@ -350,8 +346,8 @@ database, with the exceptions noted.
 
 ## 9. Data-quality checks
 
-`src/checks.py` is the verification suite. It runs 260 checks and exits non-zero if any fail. I ran it twice: once on the
-delivered files, and once in a clean copy after rebuilding everything from the raw CSVs. Both runs passed 260 of 260.
+`src/checks.py` is the verification suite. It runs 261 checks and exits non-zero if any fail. I ran it twice: once on the
+delivered files, and once in a clean copy after rebuilding everything from the raw CSVs. Both runs passed 261 of 261.
 
 The checks fall in eight groups:
 
@@ -370,7 +366,7 @@ The checks fall in eight groups:
   later measure. DIVIDE is used. No YoY measure exists. The model document states the revenue, cost, profit, and target figures,
   2,400 units, and 478 orders. These are text checks. They prove the file is complete and ordered. They do not prove the DAX
   calculates in Power BI, because Power BI never ran here.
-- E. Workbook, 61 checks. The recalculated copy exists and has zero error cells. Eleven Dashboard KPIs match the summary
+- E. Workbook, 62 checks. The recalculated copy exists and has zero error cells. Twelve Dashboard KPIs match the summary
   exactly, plus margin, attainment, average order value, and the best-day date. All 5 category rows and all 30 daily rows match.
   The Sign-off sheet reads PASS on all six checks. The workbook has the 5 expected sheets, and Sales holds 619 data rows. Note
   what is not checked: Average Daily Revenue, Avg Basket Size, and Revenue per Customer. The average-daily range error in
@@ -407,7 +403,7 @@ for the checks in step 5.
    src/build_report.py && python3 src/build_guide.py`. If LibreOffice is missing, `recalc.py` exits non-zero and the chain stops
    before the report. Install LibreOffice, or run the report and guide scripts separately and accept that the checks will fail
    on the missing recalc copy.
-5. Verify: `python3 src/checks.py`. Expect 260 checks, 0 failed, and ALL CHECKS PASSED.
+5. Verify: `python3 src/checks.py`. Expect 261 checks, 0 failed, and ALL CHECKS PASSED.
 
 To reuse the pack for a real client, replace the four files in `data/raw/` with their sales, catalogue, customers, and targets,
 then re-run steps 3 to 5. Do not re-run step 2. The loader, summary, charts, workbook, and report rebuild from the new rows.
@@ -469,26 +465,21 @@ I list the limits plainly. A client should read this section before paying for a
 - There is no `.pbix`, and the DAX has never run in Power BI. Power BI Desktop was not on the build machine. The checks verify
   the DAX file as text: 18 measures, right order, no forward references. They cannot verify that Power BI accepts every formula
   or returns the SAMPLE values. The Excel twin proves the same arithmetic in Excel formulas. It does not prove the DAX.
-- The guide and the DAX describe two slightly different models. The DAX is written against the SQLite star schema, with columns
-  such as `fact_sales[customer_key]` and `dim_date[date_key]`. The guide builds the model from the raw CSVs, where the fact
-  carries `customer_id` and `sale_date`, and CALENDAR creates a column named Date, not `date_key`. The guide never renames those
-  columns. Followed literally, some measures would not find their columns. The fix is small — rename the columns to the schema
-  names, or import the built tables — but it is not in the guide. Previous Day Revenue also needs `dim_date` to work as a proper
-  date table in Power BI. The guide does not say to mark it as one.
+- The DAX is written against the SQLite star schema, with columns such as `fact_sales[customer_key]` and
+  `dim_date[date_key]`. The guide builds the model from the raw CSVs, where the fact carries `customer_id` and `sale_date`,
+  and CALENDAR creates a column named Date — so the guide's step 4 renames those columns to the schema names and marks
+  `dim_date` as the date table, which Previous Day Revenue needs.
 - Two DAX measures do less than their names promise. Revenue Share % only gives product and category shares, not channel shares.
   Margin vs Target Flag reads month attainment, so it cannot flag a single category. Per-category attainment needs the two extra
   lookup measures in guide section 5, which are not in the DAX file. Section 7 explains both.
-- The workbook Average Daily Revenue KPI is wrong. It reads PKR 738,800 instead of PKR 724,517, because its formula range misses
-  29 and 30 Nov. The best-day and worst-day formulas use the same short range. They read correctly in this sample only because
-  the best and worst days fall earlier in the month. On another month they could silently miss the true best or worst day. The
-  checks do not test these three KPIs against the full month. This is a real defect in a delivered file. I found it while
-  writing this document and left the code untouched, as documentation work should. It needs a fix before any client use.
-- The refresh instructions in `powerbi/model.md` section 6 and `docs/build_guide.md` section 7 say to re-run
-  `src/generate_data.py` for December. That script overwrites `data/raw/` with sample data. Followed literally, it would destroy
-  the client's December file. The README reuse steps are correct: replace the files, re-run the build only. Section 10 of this
-  document follows the README.
-- The manifest says `clean_rows_expected` is 620. The clean fact holds 619. The generator docstring repeats the wrong 620. The
-  README, loader, summary, and checks all use 619.
+- The workbook Dashboard ranges are sized at build time. The best-day, worst-day, and average-daily formulas cover the full
+  Daily range (rows 4 to 33 for November) and the checks test all three against the summary; adding days by hand in Excel
+  still needs a workbook rebuild so the ranges grow.
+- The refresh instructions in `powerbi/model.md` section 6 and `docs/build_guide.md` section 7 warn explicitly not to re-run
+  `src/generate_data.py` for December: that script overwrites `data/raw/` with sample data and would destroy the client's
+  December file. Replace the files, re-run the build only. Section 10 of this document follows the README.
+- The manifest `clean_rows_expected` is 619: 620 normal rows minus the one turned into the quarantined unknown product.
+  The README, loader, summary, and checks all use 619.
 - Labels do not follow the data. Ravi Traders, SAMPLE, November 2026, the 619 line count, and the 11.11 week are written
   directly into the workbook, charts, report, model doc, DAX comments, guide, and sign-off sheet. Numbers rebuild from new rows.
   Labels do not. The sign-off sheet has no generator at all.
@@ -507,8 +498,7 @@ I list the limits plainly. A client should read this section before paying for a
 - Smaller notes. The schema has no CHECK constraints. The workbook fact rows, category targets, and daily dates are values, so
   adding rows by hand does not update the Dashboard ranges, which are fixed at build time. Category Summary counts top products
   by product name, so two products sharing a name would merge. The guide PDF prints the lookup measures with stray backticks.
-  The recalc script docstring mentions a database from another project and its temp profile is named for P37. Neither affects
-  the output. The sample city column says Lahore for retailers in Sheikhupura, Kasur, and Gujranwala.
+  The sample city column says Lahore for retailers in Sheikhupura, Kasur, and Gujranwala.
 
 What the pack does not do at all: no live data connection, no scheduled refresh, no Power BI workspace or licence, no returns,
 discounts, tax, stock, or payments. Gross profit here is revenue minus product cost only. It is not net profit. One month only,
@@ -560,7 +550,7 @@ p38-dashboard-build-pack/
     ├── build_report.py              the 2-page report PDF
     ├── build_guide.py               guide markdown to PDF
     ├── recalc.py                    LibreOffice formula recalculation
-    └── checks.py                    260-check verification suite
+    └── checks.py                    261-check verification suite
 ```
 
 I built this pack to answer one month honestly: did we hit it, where did the money come from, and what needs a decision. The

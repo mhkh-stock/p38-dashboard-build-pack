@@ -53,17 +53,24 @@ every number are real.
    `customers_SAMPLE` → `dim_customer`, `targets_SAMPLE` →
    `dim_target`. Build `dim_date` (one row per day, 1–30 Nov 2026)
    with **New Table → CALENDAR ( DATE ( 2026, 11, 1 ), DATE ( 2026,
-   11, 30 ) )**, then add `day_name`, `day`, `month`, `year` and
-   `is_weekend` columns. Build `dim_channel` as a one-column table
-   of the three channels (Enter Data, or a DAX table).
+   11, 30 ) )**, rename its `Date` column to `date_key` (the DAX
+   measures use that name), mark `dim_date` as the date table
+   (**Table tools → Mark as date table**, on `date_key`, so
+   Previous Day Revenue works), then add `day_name`, `day`, `month`,
+   `year` and `is_weekend` columns. In `fact_sales`, rename
+   `customer_id` to `customer_key` and `sale_date` to `date_key`,
+   and in `dim_customer` rename `customer_id` to `customer_key` —
+   the DAX measures and relationships below use the schema names.
+   Build `dim_channel` as a one-column table of the three channels
+   (Enter Data, or a DAX table).
 
 ## 2. Build the model (3 minutes)
 
 1. Go to **Model view**. Drag to create these relationships — all
    **one-to-many, single filter direction** (dimension → fact):
-   - `dim_date[date_key]` → `fact_sales[sale_date]`
+   - `dim_date[date_key]` → `fact_sales[date_key]`
    - `dim_product[product_id]` → `fact_sales[product_id]`
-   - `dim_customer[customer_id]` → `fact_sales[customer_id]`
+   - `dim_customer[customer_key]` → `fact_sales[customer_key]`
    - `dim_channel[channel]` → `fact_sales[channel]`
 2. **Do NOT create a relationship for dim_target.** Targets are by
    month + category, not by sale — there is no key to join on. The
@@ -169,9 +176,10 @@ if two months share a category name. The check for this is in
 
 ## 7. Refresh for December
 
-Drop December's sales file into `data/raw/`, re-run `python3
-src/generate_data.py` (or point the loader at the real file), then
-`src/build.py`, then `src/checks.py`. In Power BI: **Home →
+Drop December's sales file into `data/raw/` — do NOT re-run
+`src/generate_data.py`, it regenerates the SAMPLE data and would
+overwrite the real file — then re-run `src/build.py`, then
+`src/checks.py`. In Power BI: **Home →
 Refresh**. The measures, the relationships and the page do not
 change — only the rows do. Run the checks before every refresh so a
 bad file never reaches the dashboard.

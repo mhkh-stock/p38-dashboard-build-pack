@@ -120,7 +120,7 @@ an open-issues box. A dashboard that fails a check does not ship.
 | `src/recalc.py` | Recalculates the workbook in LibreOffice (headless) |
 | `src/build_report.py` | Builds the 2-page report PDF |
 | `src/build_guide.py` | Renders docs/build_guide.md as a PDF |
-| `src/checks.py` | Verification suite — 260 checks, all passing (incl. LibreOffice recalc) |
+| `src/checks.py` | Verification suite — 261 checks, all passing (incl. LibreOffice recalc) |
 | `requirements.txt` | Pinned: `openpyxl==3.1.2`, `reportlab==5.0.1`, `matplotlib==3.8.4`, `numpy==1.26.4` (Python 3.12) |
 
 ## Headline numbers (SAMPLE — Ravi Traders, 1–30 Nov 2026)
